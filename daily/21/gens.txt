@@ -7,3 +7,4 @@ L4 0cEydaPKHWU2V0SHrkLr عزيزة [shouting angrily] اِمْشِي! اِمْش
 L5 mhvHuQIfY6m3EkNXM4Rr عزيزة [panicked, running] اِجْرِي يا راجِل! 56 cr
 L6 cFYUnt1I2btr7BLxlePp البواب [calm, deadpan, puzzled] أَجْرِي لِيه؟ هُوَّ أَنا اللِّي ضَرَبْتُه؟ 102 cr
 total lines 434 cr + test 245 = 679 cr
+L6 v2 x4EAGnNCkJanWts1T2FP البواب [calm, deadpan] وَأَنا أَجْرِي لِيه؟ هُوَّ أَنا اللِّي ضَرَبْتُه؟ 109 cr (owner 15:08: أجري بالفتح؛ old take kept as L6_bawwab_old.mp3)
