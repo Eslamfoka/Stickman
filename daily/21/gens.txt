@@ -1,0 +1,9 @@
+flow FgSpicIG9FRMeLQD8K0N — يوميات عزيزة وبندق «الكلب» (29/11), eleven_v4, 1 take each. Owner 15:06 «النطق صح بس… النطق يمشي مع المواقف» → lines with acting tags.
+pron test: Jz73bz9hE25jNg39Cne4 (عزيزة 1–4, 148 cr) + rHhIRTXR2StC6HolSbTU (البواب 5–6, 97 cr)
+L1 rpLhSrE9QucTNdhmTKrv البواب [tired, out of breath, grumbling] الجَرْجِير غِلِي يا عَزِيزَة. 89 cr
+L2 Tb2mpQfCjzFwi5WjRMJJ عزيزة [sarcastic, teasing, slow] كُلّ حاجَة غِلْيِت... إلَّا إنْتَ. 75 cr
+L3 2Q1HsX7R1lUPTdOkiT1v عزيزة [startled, frightened] يا ساتِر! كَلْب! 56 cr
+L4 0cEydaPKHWU2V0SHrkLr عزيزة [shouting angrily] اِمْشِي! اِمْشِي! 56 cr
+L5 mhvHuQIfY6m3EkNXM4Rr عزيزة [panicked, running] اِجْرِي يا راجِل! 56 cr
+L6 cFYUnt1I2btr7BLxlePp البواب [calm, deadpan, puzzled] أَجْرِي لِيه؟ هُوَّ أَنا اللِّي ضَرَبْتُه؟ 102 cr
+total lines 434 cr + test 245 = 679 cr
