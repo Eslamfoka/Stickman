@@ -349,3 +349,7 @@ User approved the idea. Pin it first on every platform (YouTube channel trailer)
 - Outputs uploaded to social-hub `handoff/case13-final/` (user request). ANSWER (case 14): شطة ④.
 - 27/11: daily_e19 «اللمبة» (Bandaq & Aziza, user script) DELIVERED — 39.2 s, canonical bandaq_room at night + new code props (ceiling bulb, wall switch); voices flow 4MfPdSPduYYc4JxrVPSU (daily/19/gens.txt). Pronunciation: «بندق» still misread in v4 → line uses «يا راجل»; «قابضاها»→«واخداها»; «تقعد»→«فضلت»; «مَلّى»→«مَلا»; «بتشتغل/بتنوّر من غير شعر»→«ومش محتاجة قصايد» (user-approved). Waiting for the user to schedule (23:00 slot).
 - 27/11: 3D look tests (new_look_plan) — Shatta Mixamo+v3-face merge works; camera-match test (perspective cam from rug VP (917.5,292.8), est. focal 1934 px) in /tmp/cm (not in repo); Zalata Mixamo body test started (no face merge yet, per user).
+
+## 29/11 22:05 — S2E07 «فهمي التايب» re-cut under growth rules (owner: «رندر … بالشكل الجديد»)
+- `s2e7/ep7.py` patched like E6 (original kept as `ep7_orig_backup.py`): native vertical via s2/vnative (SS composite for lit sets; torch/eyes/spark/dark shots cropped from the finished 16:9 grade), follow the speaker only while he is in the shot, else actors' centre, insert/scan/POV shots keep the director's framing; title only first 3 s; phrase subs + name pill; J12 mid vote + J13 follow line + phone insert removed; endcard = ONE ask (vote صادق/كداب). Existing audio only. 124.0 s.
+- Delivered «عمارة نعناعة - الحلقة 7 - فهمي التايب - نسخة جديدة.mp4» (yt 45 MB + tt 1080×1920 26 MB). Not scheduled by me.

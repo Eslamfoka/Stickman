@@ -1,5 +1,6 @@
 import sys, os, math, subprocess, wave
 sys.path.insert(0, next(str(p / "s1e1") for p in __import__("pathlib").Path(__file__).resolve().parents if (p / "s1e1" / "paths.py").is_file())); from paths import ROOT, DELIVERY
+sys.path.insert(0, ROOT + "/s2"); from vnative import *; set_font(ROOT + "/brand/fonts/Lalezar-Regular.ttf")
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageChops, ImageFilter, ImageFont
 from engine import *
@@ -10,6 +11,9 @@ from locations import loc
 # the wall + dutch tilt), the first audience VOTE, a whole-building blackout lit only by eyes, then by torch beams,
 # villain heard but not seen (muffled voice behind the basement door), torch-POV corridor, empty robot spot + drag marks,
 # a van leaving + the Pasha's cigar ember in the parked car.
+# REV 29/11 (growth re-cut, same pattern as E6): native vertical (crop of the graded SS frame around the speaker; dark/torch shots
+#   cropped from the finished 16:9 grade), title only in the first 3 s, phrase subtitles + name pill, J12 mid-video vote + J13 follow
+#   line + phone insert removed, ONE ask (the vote) on the endcard. Existing audio only.
 os.chdir(ROOT + "/s2e7")
 SSW, SSH = int(W * SS), int(H * SS)
 rng = np.random.default_rng(707)
@@ -67,7 +71,7 @@ def fx(t, n, g=1.0): sfx.append((t, n, g))
 def jump(w, t): jumps.setdefault(w, []).append(t)
 def shot(set_, s, e, c0, c1=None, **kw): shots.append(dict(set=set_, start=s, end=e, c0=c0, c1=c1 or c0, **kw))
 def cut(t, g=0.4): fx(t - 0.12, "whoosh", g)
-def T(k): return [st for st, kk_ in lines if kk_ == k][0]
+def T(k): return next((st for st, kk_ in lines if kk_ == k), 1e9)
 KIDS = ("shatta", "zalata", "tota")
 
 # ---------------- world ----------------
@@ -145,11 +149,7 @@ s = t; t = say(t, "J10") + 0.3; P70 = s
 shot("living", s, t, CU("zalata", LV["zalata"], 1.7), CU("zalata", LV["zalata"], 1.85))
 s = t; t = say(t, "J11") + 0.3
 shot("living", s, t, CU("fahmy", FAH_L, 1.7), CU("fahmy", FAH_L, 1.95))
-PUZ = t; s = t; t = say(t + 0.1, "J12") + 0.4; PUZ_END = t
-shot("living", s, t, CU("tota", LV["tota"], 1.5, 0, 90), CU("tota", LV["tota"], 1.62, 0, 90))
-s = t; t = say(t, "J13") + 0.4; CTA = (s, t)
-shot("living", s, s + 1.6, CU("tota", LV["tota"], 1.55), CU("tota", LV["tota"], 1.65))
-shot("phone", s + 1.6, t + 0.5, None); TAP = s + 1.6 + 1.8; fx(TAP, "switch", 0.9); t += 0.5
+PUZ = PUZ_END = 1e9; CTA = (1e9, 1e9); TAP = 1e9   # REV 29/11: J12 mid-video vote + J13 follow line/phone insert removed — growth rule 30: ONE ask, on the endcard
 # ===== 3b. SAWSAN was listening (creak → peek, filming) =====
 SWIN = (t, t + 1.8); fx(t + 0.1, "creak", 1.0)
 shot("living", t, SWIN[1], (760, 600, 1.3), (620, 620, 1.4)); t = SWIN[1]
@@ -754,7 +754,7 @@ def clock_card(tt, sh):
         u = kk(tt, C12, C12 + 0.5); d.rectangle([0, 0, W, H], fill=(255, 240, 200, int(90 * (1 - u))))
     return fr
 
-FOLLOW = {k: Image.open(ROOT + f"/brand/follow/{k}.png").convert("RGB") for k in ("yt", "tt", "ig", "fb")}
+FOLLOW_IMGS = {k: Image.open(ROOT + f"/brand/follow/{k}.png").convert("RGB") for k in ("yt", "tt", "ig", "fb")}
 BTN = {"yt": ((25, 414, 551, 477), "Subscribed", (230, 230, 230), (20, 20, 20)),
        "tt": ((18, 269, 244, 336), "Following", (235, 235, 235), (30, 30, 30)),
        "ig": ((19, 351, 252, 403), "Following", (239, 239, 239), (20, 20, 20)),
@@ -764,7 +764,7 @@ def phone_card(tt, sh, plat="yt", CW_=W, CH_=H):
     bgc = bg_crop(SRC["living"], (600, 100, 1.6), True).resize((W, H))
     if CW_ != W: bgc = bgc.crop((W / 2 - 304, 0, W / 2 + 304, H)).resize((CW_, CH_))
     fr.paste(ImageEnhance.Brightness(bgc.filter(ImageFilter.GaussianBlur(8))).enhance(0.55))
-    shot_im = FOLLOW[plat]; sw_, sh_ = shot_im.size
+    shot_im = FOLLOW_IMGS[plat]; sw_, sh_ = shot_im.size
     vert = CW_ != W
     maxw, maxh = (960, 1150) if vert else (820, 820)
     scale = min(maxw / sw_, maxh / sh_); iw, ih = int(sw_ * scale), int(sh_ * scale)
@@ -808,16 +808,11 @@ def card(name, tt, sh):
         text(fr, W / 2, H / 2 - 110, "عمارة نعناعة", 110, g((255, 214, 90)), (40, 10, 10), 6)
         text(fr, W / 2, H / 2 + 20, "الموسم التاني: " + SEASON, 70, g((255, 120, 90)), (30, 5, 5), 5)
         text(fr, W / 2, H / 2 + 125, EPT, 52, g((225, 225, 225)))
-    elif name == "endcard":
-        text(fr, W / 2, H / 2 - 230, "الحلقة 8 بكرة: ليلة البدروم", 96, g((255, 214, 90)), (40, 10, 10), 6)
-        text(fr, W / 2, H / 2 - 100, "أستاذ فهمي صادق ولا كداب؟ اكتبوا في الكومنتات", 52, g((235, 235, 235)))
-        xs = [W / 2 - 660, W / 2 - 220, W / 2 + 220, W / 2 + 660]
-        for x_, kk_ in zip(xs, ("yt", "fb", "ig", "tt")):
-            im = FOLLOW[kk_]; sc = 380 / im.size[0]; th = im.resize((380, int(im.size[1] * sc)), Image.LANCZOS)
-            th = th.crop((0, 0, 380, min(th.size[1], 300)))
-            if k > 0.15: fr.paste(th, (int(x_ - 190), int(H / 2 + 20)))
-        text(fr, W / 2 + 230, H - 70, "تابعونا:", 50, g((255, 214, 90)), (40, 10, 10), 4)
-        ltr(fr, W / 2 - 110, H - 70, "@shattawzalata", 50, g((255, 214, 90)), (40, 10, 10), 4)
+    elif name == "endcard":                                                  # growth rule 30: ONE ask (the vote)
+        text(fr, W / 2, H / 2 - 230, "الحلقة 8 بكرة", 110, g((255, 214, 90)), (40, 10, 10), 6)
+        text(fr, W / 2, H / 2 - 90, "أستاذ فهمي... صادق ولا كداب؟", 72, g((235, 235, 235)))
+        if k > 0.15: vote_buttons(fr, tt, W / 2, H / 2 + 60, 1.0, min(1, (k - 0.15) * 5))
+        text(fr, W / 2, H / 2 + 210, "اكتبوا: صادق... أو كداب!", 64, g((255, 214, 90)))
     return fr
 
 def hud(fr, tt, v=False):
@@ -845,6 +840,14 @@ def vote_box(fr, tt, cx, y, sc=1.0):
         d.rounded_rectangle([bx - w_, y + 75 * sc - h_, bx + w_, y + 75 * sc + h_], int(24 * sc), fill=col + (int(255 * k),), outline=(255, 255, 255, int(255 * k)), width=4)
         text(fr, bx, y + 75 * sc, lab, int(52 * sc), (255, 255, 255))
 
+def vote_buttons(fr, tt, cx, y, sc=1.0, k=1.0):
+    d = ImageDraw.Draw(fr, "RGBA")
+    for i, (lab, col) in enumerate((("صادق", (60, 170, 90)), ("كداب", (200, 55, 50)))):
+        bx = cx + (230 if i == 0 else -230) * sc; pul = 1 + 0.06 * math.sin(tt * 6 + i * 3)
+        w_, h_ = 190 * sc * pul, 55 * sc * pul
+        d.rounded_rectangle([bx - w_, y - h_, bx + w_, y + h_], int(26 * sc), fill=col + (int(255 * k),), outline=(255, 255, 255, int(255 * k)), width=4)
+        text(fr, bx, y, lab, int(58 * sc), (255, 255, 255))
+
 def subtitle(img, tt):
     k, _ = line_at(tt)
     if not k: return
@@ -862,31 +865,52 @@ def wrap(s, n=24):
         else: out[-1] = (out[-1] + " " + w_).strip()
     return out
 
+CHUNKS = {k: chunk_times(v, ENV[k], FPS) for k, v in SUB.items()}
+def v_card(set_, tt, sh):
+    k = (tt - sh["start"]) / max(0.01, sh["end"] - sh["start"]); a = int(255 * min(1, k * 4))
+    fr = Image.new("RGB", (VW, VH), (8, 8, 12))
+    if set_ == "title":
+        big_text(fr, 540, 760, "عمارة نعناعة", 140, (255, 214, 90), (40, 10, 10), a)
+        big_text(fr, 540, 930, "الموسم التاني", 90, (255, 120, 90), (30, 5, 5), a)
+        big_text(fr, 540, 1060, SEASON, 110, (255, 120, 90), (30, 5, 5), a)
+        big_text(fr, 540, 1210, EPT, 60, (225, 225, 225), alpha=a)
+    elif set_ == "endcard":                                                  # growth rule 30: ONE ask (the vote)
+        big_text(fr, 540, 700, "الحلقة 8 بكرة", 130, (255, 214, 90), (40, 10, 10), a)
+        big_text(fr, 540, 900, "أستاذ فهمي...", 88, (235, 235, 235), alpha=a)
+        big_text(fr, 540, 1010, "صادق ولا كداب؟", 100, (255, 120, 90), (30, 5, 5), a)
+        if k > 0.15: vote_buttons(fr, tt, 540, 1180, 0.95, min(1, (k - 0.15) * 5))
+        big_text(fr, 540, 1350, "اكتبوا توقعكم", 84, (255, 214, 90), alpha=a)
+    return fr
+
 def vertical(fr, tt, plat="tt"):
-    sh = shot_at(tt)
-    if sh["set"] == "phone":
-        bgv = phone_card(tt, sh, plat, 1080, 1920)
-        k, _ = line_at(tt)
-        if k:
-            for i, l in enumerate(wrap(SUB[k], 30)[:3]): text(bgv, 540, 1730 + i * 62, l, 50, sw=5)
-        return bgv
-    small = fr.resize((96, 54), Image.BILINEAR).filter(ImageFilter.GaussianBlur(2))
-    bgv = ImageEnhance.Brightness(small.crop((30, 0, 66, 54)).resize((1080, 1920), Image.BILINEAR)).enhance(0.35)
-    bgv.paste(fr.resize((1080, 608), Image.LANCZOS), (0, 560))
-    d = ImageDraw.Draw(bgv)
-    d.rectangle([0, 556, 1080, 559], fill=(255, 214, 90)); d.rectangle([0, 1168, 1080, 1171], fill=(255, 214, 90))
-    text(bgv, 540, 300, SEASON, 96, (255, 120, 90), (40, 10, 10), 6)
-    text(bgv, 540, 425, EPT, 52, (235, 235, 235))
-    k, _ = line_at(tt)
-    if k:
-        ls_ = wrap(SUB[k])
-        if len(ls_) <= 4:
-            for i, l in enumerate(ls_): text(bgv, 540, 1290 + i * 80, l, 60, sw=6)
-        else:
-            for i, l in enumerate(wrap(SUB[k], 30)[:6]): text(bgv, 540, 1270 + i * 64, l, 50, sw=5)
-    hud(bgv, tt, True)
-    if PUZ <= tt < PUZ_END: vote_box(bgv, tt, 540, 1640, 0.82)
-    return bgv
+    sh = shot_at(tt); set_ = VSTATE.get("set", sh["set"])
+    if set_ in ("title", "endcard"): return v_card(set_, tt, sh)
+    if set_ == "black" or "img" not in VSTATE: return Image.new("RGB", (VW, VH), (0, 0, 0))
+    v = vig(crop_vertical(VSTATE["img"], VSTATE["cx"], 1.0), VSTATE["dark"])
+    if tt < 3.0:                                                              # rule 29: series title in the first 3 s only
+        al = int(255 * min(1, (3.0 - tt) / 0.3)); d = ImageDraw.Draw(v, "RGBA")
+        d.rounded_rectangle([90, 240, 990, 450], 40, fill=(10, 6, 4, int(al * 0.7)))
+        big_text(v, 540, 300, "عمارة نعناعة • الحلقة 7", 70, (255, 214, 90), alpha=al); big_text(v, 540, 395, "فهمي التايب", 76, (255, 255, 255), alpha=al)
+    hud(v, tt, True)
+    k, lt = line_at(tt)
+    if k: sub_v(v, k, lt, CHUNKS, WHO.get(k), cy=1430)
+    return v
+
+VSTATE = {}
+FOLLOW = Follow()
+def v_from_wh(fr, dark):
+    """vertical source = the finished 16:9 grade (torch beams / eyes / sparks drawn there), upscaled to the SS size"""
+    return fr.resize((SSW, SSH), Image.BICUBIC), dark
+def v_target(set_, tt, sh, cam):
+    x0, y0, z = cam; k_, _ = line_at(tt); acts = actors(set_, tt, sh) or []; xs = [a_["x"] for a_ in acts]; tgt = None
+    for a_ in acts:
+        if k_ is not None and WHO.get(k_) == a_["who"]: tgt = a_["x"]
+    if tgt is not None:                                                       # follow the speaker only while he is in the shot
+        cx = (tgt - x0) * z * SS
+        if 0 <= cx <= SSW: return cx
+    if sh.get("scan") or sh.get("fixed") or sh.get("pov"): return SSW / 2    # insert-like shots: keep the director's framing (spot, bulb…)
+    ins = [(x_ - x0) * z * SS for x_ in xs if 0 <= (x_ - x0) * z * SS <= SSW]
+    return sum(ins) / len(ins) if ins else SSW / 2
 
 def finish(fr, tt, dark=False):
     fr = ImageChops.multiply(fr, VIG_DARK if dark else VIG)
@@ -930,16 +954,20 @@ def eyes_pass(fr, tt):
 
 TINT = {"living": (255, 228, 190), "studio": (200, 190, 200), "corridor": (130, 145, 185), "street": (150, 160, 210), "flash": (255, 240, 215)}
 def frame(tt, plat="yt"):
-    sh = shot_at(tt); set_ = sh["set"]
+    sh = shot_at(tt); set_ = sh["set"]; VSTATE.clear(); VSTATE["set"] = set_
     if set_ in ("title", "endcard"): return finish(card(set_, tt, sh), tt)
     if set_ == "black": return Image.new("RGB", (W, H), (0, 0, 0))
     if set_ == "phone": return finish(phone_card(tt, sh, plat), tt)
-    if sh.get("vidins"): return finish(vid_card(tt, sh), tt, True)
-    if sh.get("clockins"): return finish(clock_card(tt, sh), tt, True)
+    if sh.get("vidins") or sh.get("clockins"):
+        c_ = vid_card(tt, sh) if sh.get("vidins") else clock_card(tt, sh)
+        im_, dv_ = v_from_wh(c_, True); VSTATE.update(img=im_, cx=FOLLOW.step(tt, id(sh), SSW / 2), dark=dv_)
+        return finish(c_, tt, True)
     cam = cam_at(sh, tt)
     img = bg_crop(SRC[set_], cam, not sh.get("calins"))
     if sh.get("calins"):
-        calendar(img, cam); return finish(sepia(img.resize((W, H), Image.LANCZOS), tt), tt)
+        calendar(img, cam); c_ = sepia(img.resize((W, H), Image.LANCZOS), tt)
+        im_, dv_ = v_from_wh(c_, False); VSTATE.update(img=im_, cx=FOLLOW.step(tt, id(sh), SSW / 2), dark=dv_)
+        return finish(c_, tt)
     layer, lights = draw_scene_chars(set_, tt, cam, sh)
     tint = (150, 165, 225) if set_ == "lobby" else TINT.get(set_, (255, 244, 225))
     layer = tint_layer(layer, tint, 0.97)
@@ -948,17 +976,27 @@ def frame(tt, plat="yt"):
     fr = img.resize((W, H), Image.LANCZOS)
     lm = light_map(set_, sh, tt, cam, lights)
     dark = set_ in ("corridor", "studio", "street") or (set_ == "lobby" and tt >= BLACK)
-    if lm is not None:
-        fr = ImageChops.multiply(fr, lm)
-        if set_ == "lobby" and tt < BLACK: fr = ImageEnhance.Brightness(fr).enhance(1.6)
-        if set_ in ("studio", "corridor"): fr = ImageEnhance.Brightness(fr).enhance(1.35)
-        if set_ == "lobby" and tt >= BLACK: fr = ImageEnhance.Brightness(fr).enhance(1.25)
+    simple = set_ not in ("lobby", "studio", "corridor") or (set_ == "lobby" and tt < SPARK)
+    imv = img
+    def grade_(f_):
+        Wd, Hd = f_.size
+        if lm is not None:
+            f_ = ImageChops.multiply(f_, lm if lm.size == (Wd, Hd) else lm.resize((Wd, Hd), Image.BILINEAR))
+            if set_ == "lobby" and tt < BLACK: f_ = ImageEnhance.Brightness(f_).enhance(1.6)
+            if set_ in ("studio", "corridor"): f_ = ImageEnhance.Brightness(f_).enhance(1.35)
+            if set_ == "lobby" and tt >= BLACK: f_ = ImageEnhance.Brightness(f_).enhance(1.25)
+        return f_
+    fr = grade_(fr)
     if set_ in ("lobby", "studio", "corridor"): fr = beams(fr, set_, tt, (cam[0], cam[1], cam[2]), sh, lights)
     emissive(fr, set_, tt, cam)
     if set_ == "lobby" and BLACK <= tt and not lit(tt): eyes_pass(fr, tt)
+    if simple: imv = grade_(imv)
     if sh.get("dutch"):
         a = sh["dutch"] * ease(kk(tt, sh["start"], sh["start"] + 0.8))
         fr = fr.rotate(a, resample=Image.BICUBIC).crop((96, 54, W - 96, H - 54)).resize((W, H), Image.BICUBIC)
+        if simple: imv = imv.rotate(a, resample=Image.BICUBIC).crop((96 * SS, 54 * SS, SSW - 96 * SS, SSH - 54 * SS)).resize((SSW, SSH), Image.BICUBIC)
+    if not simple: imv, _ = v_from_wh(fr, dark)
+    VSTATE.update(img=imv, cx=FOLLOW.step(tt, id(sh), v_target(set_, tt, sh, cam)), dark=dark)
     return finish(fr, tt, dark)
 
 def lowpass(x, fc):
