@@ -1,11 +1,14 @@
 import sys, os, math, subprocess, wave
 sys.path.insert(0, next(str(p / "s1e1") for p in __import__("pathlib").Path(__file__).resolve().parents if (p / "s1e1" / "paths.py").is_file())); from paths import ROOT, DELIVERY
+sys.path.insert(0, ROOT + "/s2"); from vnative import *; set_font(ROOT + "/brand/fonts/Lalezar-Regular.ttf")
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageChops, ImageFilter, ImageFont
 from engine import *
 
 # م2 ح5 «صفيح» — built from s2e4/ep4.py. New: draw_safeeh (robot), draw_back (walking away from camera),
 # listener auto-reactions (everyone looks at whoever talks), follow-CTA phone insert with the real profile screenshot.
+# REV 28/11 (E4 growth re-cut): native vertical (crop of the graded SS frame around the speaker), title only in the first 3 s, phrase subtitles,
+#   G19 puzzle + G20 follow line + phone insert removed, ONE ask on the endcard (Rashdy's riddle). Existing audio only — no new voice.
 os.chdir(ROOT + "/s2e5")
 SSW, SSH = int(W * SS), int(H * SS)
 rng = np.random.default_rng(505)
@@ -66,7 +69,7 @@ def fx(t, n, g=1.0): sfx.append((t, n, g))
 def jump(w, t): jumps.setdefault(w, []).append(t)
 def shot(set_, s, e, c0, c1=None, **kw): shots.append(dict(set=set_, start=s, end=e, c0=c0, c1=c1 or c0, **kw))
 def cut(t, g=0.4): fx(t - 0.12, "whoosh", g)
-def T(k): return [st for st, kk_ in lines if kk_ == k][0]
+def T(k): return next((st for st, kk_ in lines if kk_ == k), 1e9)
 KIDS = ("shatta", "zalata", "tota")
 
 # ---------------- world ----------------
@@ -169,11 +172,7 @@ shot("studio", s, s + DUR["G17"] * 0.55, (1250, 600, 1.2), (1300, 640, 1.45))
 shot("studio", s + DUR["G17"] * 0.55, t, (SAFE2[0], SAFE2[1] - 330, 2.6), (SAFE2[0], SAFE2[1] - 330, 3.0))
 s = t; t = say(t, "G18") + 0.2
 shot("studio", s, t, CU("shatta", HIDE["shatta"], 1.7), CU("shatta", HIDE["shatta"], 1.85))
-PUZ = t; s = t; t = say(t + 0.1, "G19") + 0.5; PUZ_END = t
-shot("studio", s, t, CU("tota", HIDE["tota"], 1.5), CU("tota", HIDE["tota"], 1.68))
-s = t; t = say(t, "G20") + 0.4; CTA = (s, t)
-shot("studio", s, s + 1.3, CU("zalata", HIDE["zalata"], 1.8), CU("zalata", HIDE["zalata"], 1.9))
-shot("phone", s + 1.3, t + 0.6, None); TAP = s + 1.3 + 1.7; fx(TAP, "switch", 0.9); t += 0.6
+PUZ = PUZ_END = 1e9; CTA = (1e9, 1e9); TAP = 1e9   # REV 28/11 (E4 pattern): G19 mid-video puzzle + G20 follow line/phone insert removed — growth rule 30: ONE ask, on the endcard
 # ===== 4. ALARM → goodbye =====
 ALARM = t
 shot("studio", t, t + 1.4, (HIDE["tota"][0] + 40, HIDE["tota"][1] - 150, 3.2), (HIDE["tota"][0] + 40, HIDE["tota"][1] - 150, 3.4), alarmins=True); t += 1.4
@@ -718,17 +717,10 @@ def card(name, tt, sh):
         text(fr, W / 2, H / 2 - 110, "عمارة نعناعة", 110, g((255, 214, 90)), (40, 10, 10), 6)
         text(fr, W / 2, H / 2 + 20, "الموسم التاني: " + SEASON, 70, g((255, 120, 90)), (30, 5, 5), 5)
         text(fr, W / 2, H / 2 + 125, EPT, 52, g((225, 225, 225)))
-    elif name == "endcard":
-        text(fr, W / 2, H / 2 - 230, "الحلقة 6 بكرة: الأسطوانة", 96, g((255, 214, 90)), (40, 10, 10), 6)
-        text(fr, W / 2, H / 2 - 100, "فزورة عم رشدي إجابتها إيه؟ اكتبوها في الكومنتات", 52, g((235, 235, 235)))
-        # follow strip: the real profile screenshots
-        xs = [W / 2 - 660, W / 2 - 220, W / 2 + 220, W / 2 + 660]
-        for x_, kk_ in zip(xs, ("yt", "fb", "ig", "tt")):
-            im = FOLLOW[kk_]; sc = 380 / im.size[0]; th = im.resize((380, int(im.size[1] * sc)), Image.LANCZOS)
-            th = th.crop((0, 0, 380, min(th.size[1], 300)))
-            if k > 0.15: fr.paste(th, (int(x_ - 190), int(H / 2 + 20)))
-        text(fr, W / 2 + 230, H - 70, "تابعونا:", 50, g((255, 214, 90)), (40, 10, 10), 4)
-        ltr(fr, W / 2 - 110, H - 70, "@shattawzalata", 50, g((255, 214, 90)), (40, 10, 10), 4)
+    elif name == "endcard":                                                  # growth rule 30: ONE ask
+        text(fr, W / 2, H / 2 - 170, "الحلقة 6 بكرة", 110, g((255, 214, 90)), (40, 10, 10), 6)
+        text(fr, W / 2, H / 2 - 20, "فزورة عم رشدي: أنا فوق الكل ومليان مية… بس عمري ما شربت", 54, g((235, 235, 235)))
+        text(fr, W / 2, H / 2 + 90, "أنا مين؟ اكتبوا توقعكم", 70, g((255, 214, 90)))
     return fr
 
 def hud(fr, tt, v=False):
@@ -761,35 +753,37 @@ def wrap(s, n=24):
         else: out[-1] = (out[-1] + " " + w_).strip()
     return out
 
-PUZ_TXT = "لغز النهارده: أنا فوق الكل ومليان مية... بس عمري ما شربت. أنا مين؟"
+PUZ_TXT = ""
+CHUNKS = {k: chunk_times(v, ENV[k], FPS) for k, v in SUB.items()}
+def v_card(set_, tt, sh):
+    k = (tt - sh["start"]) / max(0.01, sh["end"] - sh["start"]); a = int(255 * min(1, k * 4))
+    fr = Image.new("RGB", (VW, VH), (8, 8, 12))
+    if set_ == "title":
+        big_text(fr, 540, 760, "عمارة نعناعة", 140, (255, 214, 90), (40, 10, 10), a)
+        big_text(fr, 540, 930, "الموسم التاني", 90, (255, 120, 90), (30, 5, 5), a)
+        big_text(fr, 540, 1060, SEASON, 110, (255, 120, 90), (30, 5, 5), a)
+        big_text(fr, 540, 1210, EPT, 60, (225, 225, 225), alpha=a)
+    elif set_ == "endcard":                                                  # growth rule 30: ONE ask
+        big_text(fr, 540, 760, "الحلقة 6 بكرة", 130, (255, 214, 90), (40, 10, 10), a)
+        big_text(fr, 540, 930, "فزورة عم رشدي:", 80, (255, 120, 90), (30, 5, 5), a)
+        big_text(fr, 540, 1050, "أنا فوق الكل ومليان مية…", 74, (235, 235, 235), alpha=a)
+        big_text(fr, 540, 1150, "بس عمري ما شربت. أنا مين؟", 74, (235, 235, 235), alpha=a)
+        big_text(fr, 540, 1290, "اكتبوا توقعكم", 84, (255, 214, 90), alpha=a)
+    return fr
+
 def vertical(fr, tt, plat="tt"):
-    sh = shot_at(tt)
-    if sh["set"] == "phone":
-        bgv = finish_v(phone_card(tt, sh, plat, 1080, 1920), tt)
-        k, _ = line_at(tt)
-        if k:
-            for i, l in enumerate(wrap(SUB[k], 30)[:3]): text(bgv, 540, 1730 + i * 62, l, 50, sw=5)
-        return bgv
-    small = fr.resize((96, 54), Image.BILINEAR).filter(ImageFilter.GaussianBlur(2))
-    bgv = ImageEnhance.Brightness(small.crop((30, 0, 66, 54)).resize((1080, 1920), Image.BILINEAR)).enhance(0.35)
-    bgv.paste(fr.resize((1080, 608), Image.LANCZOS), (0, 560))
-    d = ImageDraw.Draw(bgv)
-    d.rectangle([0, 556, 1080, 559], fill=(255, 214, 90)); d.rectangle([0, 1168, 1080, 1171], fill=(255, 214, 90))
-    text(bgv, 540, 300, SEASON, 96, (255, 120, 90), (40, 10, 10), 6)
-    text(bgv, 540, 425, EPT, 52, (235, 235, 235))
-    k, _ = line_at(tt)
-    if k:
-        ls_ = wrap(SUB[k])
-        if len(ls_) <= 4:
-            for i, l in enumerate(ls_): text(bgv, 540, 1290 + i * 80, l, 60, sw=6)
-        else:
-            for i, l in enumerate(wrap(SUB[k], 30)[:6]): text(bgv, 540, 1270 + i * 64, l, 50, sw=5)
-    hud(bgv, tt, True)
-    if PUZ <= tt < PUZ_END:
-        d.rounded_rectangle([30, 1630, 1050, 1830], 26, fill=(20, 20, 30), outline=(255, 214, 90), width=5)
-        for i, l in enumerate(wrap(PUZ_TXT, 34)[:2]): text(bgv, 540, 1680 + i * 56, l, 42, (255, 214, 90))
-        text(bgv, 540, 1795, "اكتب في الكومنتات", 40)
-    return bgv
+    sh = shot_at(tt); set_ = VSTATE.get("set", sh["set"])
+    if set_ in ("title", "endcard"): return v_card(set_, tt, sh)
+    if set_ == "black" or "img" not in VSTATE: return Image.new("RGB", (VW, VH), (0, 0, 0))
+    v = vig(crop_vertical(VSTATE["img"], VSTATE["cx"], 1.0), VSTATE["dark"])
+    if tt < 3.0:                                                              # rule 29: series title in the first 3 s only
+        al = int(255 * min(1, (3.0 - tt) / 0.3)); d = ImageDraw.Draw(v, "RGBA")
+        d.rounded_rectangle([90, 240, 990, 450], 40, fill=(10, 6, 4, int(al * 0.7)))
+        big_text(v, 540, 300, "عمارة نعناعة • الحلقة 5", 70, (255, 214, 90), alpha=al); big_text(v, 540, 395, "صفيح", 76, (255, 255, 255), alpha=al)
+    hud(v, tt, True)
+    k, lt = line_at(tt)
+    if k: sub_v(v, k, lt, CHUNKS, WHO.get(k), cy=1430)
+    return v
 
 def finish_v(fr, tt):
     a = np.asarray(fr, np.float32); return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
@@ -803,7 +797,7 @@ def finish(fr, tt, dark=False):
 
 TINT = {"studio": (255, 232, 205), "corridor": (130, 145, 185), "basement": (255, 236, 210), "wall": (255, 236, 200), "carday": (235, 215, 190)}
 def frame(tt, plat="yt"):
-    sh = shot_at(tt); set_ = sh["set"]
+    sh = shot_at(tt); set_ = sh["set"]; VSTATE.clear(); VSTATE["set"] = set_
     if set_ in ("title", "endcard"): return finish(card(set_, tt, sh), tt)
     if set_ == "black": return Image.new("RGB", (W, H), (0, 0, 0))
     if set_ == "phone": return finish(phone_card(tt, sh, plat), tt)
@@ -821,15 +815,31 @@ def frame(tt, plat="yt"):
         x0, y0, z = cam; ys = int((905 - y0) * z * SS)
         if ys < SSH:
             bgc = bg_crop(SRC["wall"], cam, False); img.paste(bgc.crop((0, ys, SSW, SSH)), (0, ys))
-    fr = img.resize((W, H), Image.LANCZOS)
+    fr, dark = grade(img.resize((W, H), Image.LANCZOS), set_, sh, tt, cam, lights)
+    # vertical: the same graded picture at SS resolution, cropped around the speaker
+    imv, dv = grade(img, set_, sh, tt, cam, lights)
+    x0, y0, z = cam; k_, _ = line_at(tt); acts = actors(set_, tt, sh) or []; xs = [a_["x"] for a_ in acts]; tgt = None
+    for a_ in acts:
+        if k_ is not None and WHO.get(k_) == a_["who"]: tgt = a_["x"]
+    if tgt is None and xs: tgt = sum(xs) / len(xs)
+    if sh.get("dutch"): tgt = None
+    cx_ss = (tgt - x0) * z * SS if tgt is not None else imv.size[0] / 2
+    VSTATE.update(img=imv, cx=FOLLOW.step(tt, id(sh), cx_ss), dark=dv)
+    return finish(fr, tt, dark)
+
+def grade(fr, set_, sh, tt, cam, lights):
+    Wd, Hd = fr.size; sx, sy = Wd / W, Hd / H
     if sh.get("dutch"):
-        fr = fr.rotate(7, resample=Image.BICUBIC).crop((80, 45, W - 80, H - 45)).resize((W, H), Image.LANCZOS)
+        fr = fr.rotate(7, resample=Image.BICUBIC).crop((int(80 * sx), int(45 * sy), Wd - int(80 * sx), Hd - int(45 * sy))).resize((Wd, Hd), Image.LANCZOS)
     lm = light_map(set_, sh, tt, cam, lights)
     dark = set_ in ("corridor",) or sh.get("dutch", False)
     if lm is not None:
-        fr = ImageChops.multiply(fr, lm)
+        fr = ImageChops.multiply(fr, lm if lm.size == (Wd, Hd) else lm.resize((Wd, Hd), Image.BILINEAR))
         if set_ in ("corridor", "basement"): fr = ImageEnhance.Brightness(fr).enhance(1.5 if set_ == "corridor" else 1.25)
-    return finish(fr, tt, dark)
+    return fr, dark
+
+VSTATE = {}
+FOLLOW = Follow()
 
 def build_audio(path="mix.wav"):
     buf = np.zeros(int(TOTAL * SR) + SR * 3, dtype=np.float32)

@@ -32,11 +32,12 @@ def spotlight(img_ss, points, lift=1.28, sat=0.92):
     return Image.composite(bright, img_ss, mask)
 
 # ---------- speaker-follow crop ----------
+FOLLOW_RATE = 0.10   # per-frame easing toward the target (an episode may raise it)
 class Follow:
     def __init__(self): self.x = None; self.last = None; self.shot = None
     def step(self, tt, shot_id, target):
         snap = self.x is None or self.shot != shot_id or self.last is None or abs(tt - self.last) > 0.2
-        self.x = target if snap else self.x + (target - self.x) * 0.10
+        self.x = target if snap else self.x + (target - self.x) * FOLLOW_RATE
         self.last, self.shot = tt, shot_id
         return self.x
 
