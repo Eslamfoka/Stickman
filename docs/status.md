@@ -353,3 +353,10 @@ User approved the idea. Pin it first on every platform (YouTube channel trailer)
 ## 29/11 22:05 — S2E07 «فهمي التايب» re-cut under growth rules (owner: «رندر … بالشكل الجديد»)
 - `s2e7/ep7.py` patched like E6 (original kept as `ep7_orig_backup.py`): native vertical via s2/vnative (SS composite for lit sets; torch/eyes/spark/dark shots cropped from the finished 16:9 grade), follow the speaker only while he is in the shot, else actors' centre, insert/scan/POV shots keep the director's framing; title only first 3 s; phrase subs + name pill; J12 mid vote + J13 follow line + phone insert removed; endcard = ONE ask (vote صادق/كداب). Existing audio only. 124.0 s.
 - Delivered «عمارة نعناعة - الحلقة 7 - فهمي التايب - نسخة جديدة.mp4» (yt 45 MB + tt 1080×1920 26 MB). Not scheduled by me.
+
+## «مين الكداب؟» القضية 17 — «جرس الساعة ٣» (29/11 for 30/11 20:00) — FIRST case in the NEW format (owner 22:40)
+- Owner: no «مين الكداب» any more → an event happens → investigation → the detective says «أنا عرفت مين اللي عمل كده» → «لو عرفت اكتب في التعليقات». Answer NOT said; opens the next case.
+- `kaddab/17/` (SCRIPT.md, gens.txt, ep.py, grab16.py → c16/ clean case-16 frames for «حل القضية ١٦: البواب»). Canonical stairwell (night/evening grade). Code: door leaf, bell button, red kite string, flour, paw dots, cat «مشمش» with bell collar, chair, kite+spool, clock insert 3:00.
+- Voices flow yu1SONrWZy9Mzv4tHsJz, one take each; B1 = owner's colloquial pick «هدّيله بالمغرفة ع قفاه»; Z4 v3 «وفيه خيط مربوط في الجرس… وآخره متاكل!» (v1 خيط/معضوض & v2 فتلة/متقرضة rejected as فصحى/مش حلوة).
+- ANSWER (opens case 18): the cat مشمش (jingle before each ring, paw dots, Shatta's forgotten kite string → pulls the bell).
+- Delivered `delivery/yt|tt/مين الكداب - القضية 17 - جرس الساعة 3.mp4` (71.3 s), covers kaddab_e17_*, caption md in kaddab/17.
