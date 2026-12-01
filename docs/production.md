@@ -75,6 +75,8 @@ The connector account is a different workspace; voices were re-created with Inst
 - Trim breaths/noise before screams with ffmpeg.
 - S2 (cloned voices): «تقيلة/تِئِيلَة» fails → use «بِتْخَوِّف» or rephrase; «جايْلُكُم» fails → «جايِّلْكُو». «دِلْوَأْتِي» → «دالوقتي» (avoid; use حالاً). Bare «قِفْل» → «اقفل/قافل» (always «القِفْل»). «بِيْأُول» → «بيقاول» (rephrase). Whispered key lines come out inaudible — NEVER use whisper/quietly/hushed/low tags with the cloned voices; use [tense, clear voice] etc. Walkie fx: highpass 350 + lowpass 3800 only (bitcrush kills clarity). «البدروم» → write it WITHOUT diacritics (diacritized read «بادروم»/weak meem). «اللُّعْبَة» → «اللوعبة»: write «اللِّعْبَة».
 
+- Workspace dbc08 clones (زلطة 6eSguc4nrBaYFOeBntD6، نعناعة qykbuhdVkGfEZeASyd4U، شطة G4DkIf3qlBQB46FoOskj، توتة PRoQcpsgKI4NVFZRgWLQ، بندق SGnCgI9kbKM0k2vYbSFa): case 18 lines WITH English emotion tags ([excited]…) → owner: «كلها غلط» in pronunciation; the tag-free test takes were fine. Suspect tags → generate WITHOUT English tags on these clones until proven otherwise.
+
 ## Engine anatomy (`s1e1/engine.py`)
 W=1920 H=1080 FPS=24 SR=44100 SS=1.5. `draw_char(p, who, x, y, s, expr, mouth, look, blink, arms, t, held, lean, walk, eat)`.
 - expr: neutral happy smug flat sad angry shout scared shock sleepy. arms: down talk up point hips scared hold shush.
