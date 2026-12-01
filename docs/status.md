@@ -360,3 +360,7 @@ User approved the idea. Pin it first on every platform (YouTube channel trailer)
 - Voices flow yu1SONrWZy9Mzv4tHsJz, one take each; B1 = owner's colloquial pick «هدّيله بالمغرفة ع قفاه»; Z4 v3 «وفيه خيط مربوط في الجرس… وآخره متاكل!» (v1 خيط/معضوض & v2 فتلة/متقرضة rejected as فصحى/مش حلوة).
 - ANSWER (opens case 18): the cat مشمش (jingle before each ring, paw dots, Shatta's forgotten kite string → pulls the bell).
 - Delivered `delivery/yt|tt/مين الكداب - القضية 17 - جرس الساعة 3.mp4` (71.3 s), covers kaddab_e17_*, caption md in kaddab/17.
+
+## 01/12 12:10 — S2E08 «ليلة البدروم» re-cut under growth rules (owner: «رندر الحلقة اللي عليها الدور»)
+- `s2e8/ep8.py` patched like E6/E7 (original kept as `ep8_orig_backup.py`): native vertical via s2/vnative (SS composite graded with the same light map → torch/dawn beam kept), follow the speaker only while he is in the shot (the duplicate Abdo entry handled), time-lapse/scan shots centred; tiles insert shown whole in 9:16 (fit + «أنهي بلاطة؟»); title only first 3 s; phrase subs + name pill; K20 mid-video puzzle + K21 follow line + phone insert removed (tiles insert kept 2.6 s, silent); endcard = ONE ask «الكنز كان تحت أنهي بلاطة؟» with 4 option buttons (النجمة/الوردة/الهلال/السادة). Existing audio only. 119.3 s.
+- Delivered «عمارة نعناعة - الحلقة 8 - ليلة البدروم - نسخة جديدة.mp4» (yt 1920×1080 + tt 1080×1920). Not scheduled by me.

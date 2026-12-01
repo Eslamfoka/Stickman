@@ -4,11 +4,15 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageChops, ImageFilter, ImageFont
 from engine import *
 from locations import loc
+sys.path.insert(0, ROOT + "/s2"); from vnative import *; set_font(ROOT + "/brand/fonts/Lalezar-Regular.ttf")
 
 # م2 ح8 «ليلة البدروم» — built from s2e7/ep7.py, Episode checklist (docs/directing.md) + fixed locations (docs/locations.md).
 # New vs Ep7: new set (the dug tunnel), Shatta's solo crawl in the dark (mouse + Abdo's torch sweep = 2 freezes),
 # antenna-plug insert + robot power-on, the «رشدي؟! / أنا عبده!» gag, the first chase of the season, a night→dawn
 # time-lapse inside the basement with a moving sun beam that IS the puzzle, tiles insert, the Pasha's ringed hand + reveal.
+# REV 01/12 (growth re-cut, same pattern as E6/E7): native vertical (crop of the graded SS frame around the speaker; inserts cropped
+#   from the finished 16:9), title only in the first 3 s, phrase subtitles + name pill, K20 mid-video puzzle + K21 follow line + phone
+#   insert removed (the tiles insert stays, silent), ONE ask (which tile?) on the endcard. Existing audio only.
 os.chdir(ROOT + "/s2e8")
 SSW, SSH = int(W * SS), int(H * SS)
 rng = np.random.default_rng(808)
@@ -62,7 +66,7 @@ def fx(t, n, g=1.0): sfx.append((t, n, g))
 def jump(w, t): jumps.setdefault(w, []).append(t)
 def shot(set_, s, e, c0, c1=None, **kw): shots.append(dict(set=set_, start=s, end=e, c0=c0, c1=c1 or c0, **kw))
 def cut(t, g=0.4): fx(t - 0.12, "whoosh", g)
-def T(k): return [st for st, kk_ in lines if kk_ == k][0]
+def T(k): return next((st for st, kk_ in lines if kk_ == k), 1e9)
 KIDS = ("shatta", "zalata", "tota")
 
 # ---------------- world ----------------
@@ -158,12 +162,8 @@ cut(t, 0.3); TL = (t, t + 5.0); BEAMON = t + 3.6
 shot("basement", t, TL[1], (960, 540, 1.0), (960, 540, 1.04), tl=TL); t = TL[1]
 WAKE = (t, t + 2.0)
 shot("basement", t, WAKE[1], (1000, 700, 1.25), (BEAM[0], BEAM[1] - 120, 1.7)); t = WAKE[1]
-PUZ = t; s = t; t = say(t + 0.1, "K20") + 0.4; PUZ_END = t
-shot("basement", s, s + 3.6, CU("tota", BK["tota"], 1.5), CU("tota", BK["tota"], 1.6))
-shot("basement", s + 3.6, t, None, tilesins=True)
-s = t; t = say(t, "K21") + 0.4; CTA = (s, t)
-shot("basement", s, s + 1.3, CU("safeeh", SAFB, 1.4), CU("safeeh", SAFB, 1.5))
-shot("phone", s + 1.3, t + 0.4, None); TAP = s + 1.3 + 1.4; fx(TAP, "switch", 0.9); t += 0.4
+PUZ = PUZ_END = 1e9; CTA = (1e9, 1e9); TAP = 1e9   # REV 01/12: K20 mid puzzle + K21 follow/phone removed — growth rule 30: ONE ask, on the endcard
+TILES = t; shot("basement", t, t + 2.6, None, tilesins=True); t += 2.6          # the 4 tiles stay on screen (silent) so the endcard question is fair
 LIFT = (t, t + 3.0); LUP = t + 1.6; fx(t + 0.3, "steps_metal", 0.0); fx(LUP - 0.2, "unlock", 0.9); fx(LUP, "slam", 0.5)
 shot("basement", t, t + 1.4, (900, 700, 1.3), (1000, 720, 1.45))
 shot("basement", t + 1.4, LIFT[1], None, liftins=True); t = LIFT[1]
@@ -644,7 +644,7 @@ def hand_card(tt, sh):
     d.ellipse([rx - 26, ry - 14, rx + 26, ry + 14], outline=(235, 190, 60, 255), width=10)
     if int(tt * 6) % 2: d.polygon([(rx + 30, ry - 40), (rx + 36, ry - 20), (rx + 56, ry - 14), (rx + 36, ry - 8), (rx + 30, ry + 12), (rx + 24, ry - 8), (rx + 4, ry - 14), (rx + 24, ry - 20)], fill=(255, 250, 200, 255))
     return fr
-FOLLOW = {k: Image.open(ROOT + f"/brand/follow/{k}.png").convert("RGB") for k in ("yt", "tt", "ig", "fb")}
+FOLLOW_IMGS = {k: Image.open(ROOT + f"/brand/follow/{k}.png").convert("RGB") for k in ("yt", "tt", "ig", "fb")}
 BTN = {"yt": ((25, 414, 551, 477), "Subscribed", (230, 230, 230), (20, 20, 20)),
        "tt": ((18, 269, 244, 336), "Following", (235, 235, 235), (30, 30, 30)),
        "ig": ((19, 351, 252, 403), "Following", (239, 239, 239), (20, 20, 20)),
@@ -654,7 +654,7 @@ def phone_card(tt, sh, plat="yt", CW_=W, CH_=H):
     bgc = bg_crop(SRC["basement"], (600, 100, 1.6), True).resize((W, H))
     if CW_ != W: bgc = bgc.crop((W / 2 - 304, 0, W / 2 + 304, H)).resize((CW_, CH_))
     fr.paste(ImageEnhance.Brightness(bgc.filter(ImageFilter.GaussianBlur(8))).enhance(0.55))
-    shot_im = FOLLOW[plat]; sw_, sh_ = shot_im.size
+    shot_im = FOLLOW_IMGS[plat]; sw_, sh_ = shot_im.size
     vert = CW_ != W
     maxw, maxh = (960, 1150) if vert else (820, 820)
     scale = min(maxw / sw_, maxh / sh_); iw, ih = int(sw_ * scale), int(sh_ * scale)
@@ -698,16 +698,11 @@ def card(name, tt, sh):
         text(fr, W / 2, H / 2 - 110, "عمارة نعناعة", 110, g((255, 214, 90)), (40, 10, 10), 6)
         text(fr, W / 2, H / 2 + 20, "الموسم التاني: " + SEASON, 70, g((255, 120, 90)), (30, 5, 5), 5)
         text(fr, W / 2, H / 2 + 125, EPT, 52, g((225, 225, 225)))
-    elif name == "endcard":
-        text(fr, W / 2, H / 2 - 230, "الحلقة 9 بكرة: الصندوق", 96, g((255, 214, 90)), (40, 10, 10), 6)
-        text(fr, W / 2, H / 2 - 100, "أنهي بلاطة؟ اكتبوها في الكومنتات", 52, g((235, 235, 235)))
-        xs = [W / 2 - 660, W / 2 - 220, W / 2 + 220, W / 2 + 660]
-        for x_, kk_ in zip(xs, ("yt", "fb", "ig", "tt")):
-            im = FOLLOW[kk_]; sc = 380 / im.size[0]; th = im.resize((380, int(im.size[1] * sc)), Image.LANCZOS)
-            th = th.crop((0, 0, 380, min(th.size[1], 300)))
-            if k > 0.15: fr.paste(th, (int(x_ - 190), int(H / 2 + 20)))
-        text(fr, W / 2 + 230, H - 70, "تابعونا:", 50, g((255, 214, 90)), (40, 10, 10), 4)
-        ltr(fr, W / 2 - 110, H - 70, "@shattawzalata", 50, g((255, 214, 90)), (40, 10, 10), 4)
+    elif name == "endcard":                                                  # growth rule 30: ONE ask (which tile?)
+        text(fr, W / 2, H / 2 - 250, "الحلقة 9 بكرة", 110, g((255, 214, 90)), (40, 10, 10), 6)
+        text(fr, W / 2, H / 2 - 110, "الكنز كان تحت أنهي بلاطة؟", 76, g((235, 235, 235)))
+        if k > 0.15: tile_buttons(fr, tt, W / 2, H / 2 + 60, 1.0, min(1, (k - 0.15) * 5))
+        text(fr, W / 2, H / 2 + 220, "اكتبوا إجابتكم في الكومنتات", 64, g((255, 214, 90)))
     return fr
 
 
@@ -726,6 +721,16 @@ def hud(fr, tt, v=False):
         d.rounded_rectangle([cx - 150 * sc, y - 46 * sc, cx + 150 * sc, y + 46 * sc], int(20 * sc), fill=(10, 10, 14, 200), outline=(230, 200, 120, 255), width=3)
         ltr(fr, cx, y, hrs, int(50 * sc), (255, 230, 170))
 
+TILE_OPTS = (("النجمة", (230, 170, 60)), ("الوردة", (210, 80, 120)), ("الهلال", (80, 140, 210)), ("السادة", (120, 120, 120)))
+def tile_buttons(fr, tt, cx, y, sc=1.0, k=1.0, vert=False):
+    d = ImageDraw.Draw(fr, "RGBA")
+    pos = [(cx + (i - 1.5) * 330 * sc, y) for i in range(4)] if not vert else [(cx + (210 if i % 2 == 0 else -210) * sc, y + (i // 2) * 150 * sc) for i in range(4)]
+    if not vert: pos = pos[::-1]                                              # RTL: first option on the right
+    for i, ((lab, col), (bx, by)) in enumerate(zip(TILE_OPTS, pos)):
+        pul = 1 + 0.05 * math.sin(tt * 6 + i * 1.6); w_, h_ = 140 * sc * pul, 55 * sc * pul
+        d.rounded_rectangle([bx - w_, by - h_, bx + w_, by + h_], int(26 * sc), fill=col + (int(255 * k),), outline=(255, 255, 255, int(255 * k)), width=4)
+        text(fr, bx, by, lab, int(54 * sc), (255, 255, 255))
+
 PUZ_TXT = "أنهي بلاطة؟ النجمة، الوردة، الهلال، ولا السادة؟"
 def puzzle_box(fr, tt, cx, y, sc=1.0):
     d = ImageDraw.Draw(fr, "RGBA"); k = ease(kk(tt, PUZ + 0.2, PUZ + 0.7))
@@ -735,12 +740,15 @@ def puzzle_box(fr, tt, cx, y, sc=1.0):
 
 TINT = {"studio": (200, 190, 200), "tunnel": (255, 215, 170), "basement": (255, 236, 210)}
 def frame(tt, plat="yt"):
-    sh = shot_at(tt); set_ = sh["set"]
+    sh = shot_at(tt); set_ = sh["set"]; VSTATE.clear(); VSTATE["set"] = set_
     if set_ in ("title", "endcard"): return finish(card(set_, tt, sh), tt)
     if set_ == "black": return Image.new("RGB", (W, H), (0, 0, 0))
     if set_ == "phone": return finish(phone_card(tt, sh, plat), tt)
     for k_, fn in (("antins", ant_card), ("tilesins", tiles_card), ("liftins", lift_card), ("handins", hand_card)):
-        if sh.get(k_): return finish(fn(tt, sh), tt, True)
+        if sh.get(k_):
+            c_ = fn(tt, sh); im_, dv_ = v_from_wh(c_, True); VSTATE.update(img=im_, cx=FOLLOW.step(tt, id(sh), SSW / 2), dark=dv_)
+            if k_ == "tilesins": VSTATE["fit"] = finish(c_, tt, True)          # all 4 tiles must stay visible in 9:16
+            return finish(c_, tt, True)
     cam = cam_at(sh, tt)
     img = bg_frame(set_, cam, sh, tt)
     layer, lights = draw_scene_chars(set_, tt, cam, sh)
@@ -751,10 +759,14 @@ def frame(tt, plat="yt"):
     props(img, set_, tt, cam, sh)
     fr = img.resize((W, H), Image.LANCZOS)
     lm = light_map(set_, sh, tt, cam, lights)
-    if lm is not None:
-        fr = ImageChops.multiply(fr, lm)
-        fr = ImageEnhance.Brightness(fr).enhance({"studio": 1.35, "tunnel": 1.3, "basement": 1.2}.get(set_, 1.0))
+    def grade_(f_):
+        if lm is not None:
+            f_ = ImageChops.multiply(f_, lm if lm.size == f_.size else lm.resize(f_.size, Image.BILINEAR))
+            f_ = ImageEnhance.Brightness(f_).enhance({"studio": 1.35, "tunnel": 1.3, "basement": 1.2}.get(set_, 1.0))
+        return f_
+    fr = grade_(fr)
     dark = set_ in ("studio", "tunnel") or (set_ == "basement" and dawn(tt) < 0.5)
+    VSTATE.update(img=grade_(img), cx=FOLLOW.step(tt, id(sh), v_target(set_, tt, sh, cam)), dark=dark)
     return finish(fr, tt, dark)
 
 def lowpass(x, fc):
@@ -835,31 +847,53 @@ def wrap(s, n=24):
         else: out[-1] = (out[-1] + " " + w_).strip()
     return out
 
+CHUNKS = {k: chunk_times(v, ENV[k], FPS) for k, v in SUB.items()}
+def v_card(set_, tt, sh):
+    k = (tt - sh["start"]) / max(0.01, sh["end"] - sh["start"]); a = int(255 * min(1, k * 4))
+    fr = Image.new("RGB", (VW, VH), (8, 8, 12))
+    if set_ == "title":
+        big_text(fr, 540, 760, "عمارة نعناعة", 140, (255, 214, 90), (40, 10, 10), a)
+        big_text(fr, 540, 930, "الموسم التاني", 90, (255, 120, 90), (30, 5, 5), a)
+        big_text(fr, 540, 1060, SEASON, 110, (255, 120, 90), (30, 5, 5), a)
+        big_text(fr, 540, 1210, EPT, 60, (225, 225, 225), alpha=a)
+    elif set_ == "endcard":                                                  # growth rule 30: ONE ask (which tile?)
+        big_text(fr, 540, 640, "الحلقة 9 بكرة", 130, (255, 214, 90), (40, 10, 10), a)
+        big_text(fr, 540, 830, "الكنز كان تحت", 90, (235, 235, 235), alpha=a)
+        big_text(fr, 540, 950, "أنهي بلاطة؟", 110, (255, 120, 90), (30, 5, 5), a)
+        if k > 0.15: tile_buttons(fr, tt, 540, 1130, 0.95, min(1, (k - 0.15) * 5), vert=True)
+        big_text(fr, 540, 1450, "اكتبوا إجابتكم", 84, (255, 214, 90), alpha=a)
+    return fr
+
 def vertical(fr, tt, plat="tt"):
-    sh = shot_at(tt)
-    if sh["set"] == "phone":
-        bgv = phone_card(tt, sh, plat, 1080, 1920)
-        k, _ = line_at(tt)
-        if k:
-            for i, l in enumerate(wrap(SUB[k], 30)[:3]): text(bgv, 540, 1730 + i * 62, l, 50, sw=5)
-        return bgv
-    small = fr.resize((96, 54), Image.BILINEAR).filter(ImageFilter.GaussianBlur(2))
-    bgv = ImageEnhance.Brightness(small.crop((30, 0, 66, 54)).resize((1080, 1920), Image.BILINEAR)).enhance(0.35)
-    bgv.paste(fr.resize((1080, 608), Image.LANCZOS), (0, 560))
-    d = ImageDraw.Draw(bgv)
-    d.rectangle([0, 556, 1080, 559], fill=(255, 214, 90)); d.rectangle([0, 1168, 1080, 1171], fill=(255, 214, 90))
-    text(bgv, 540, 300, SEASON, 96, (255, 120, 90), (40, 10, 10), 6)
-    text(bgv, 540, 425, EPT, 52, (235, 235, 235))
-    k, _ = line_at(tt)
-    if k:
-        ls_ = wrap(SUB[k])
-        if len(ls_) <= 4:
-            for i, l in enumerate(ls_): text(bgv, 540, 1290 + i * 80, l, 60, sw=6)
-        else:
-            for i, l in enumerate(wrap(SUB[k], 30)[:6]): text(bgv, 540, 1270 + i * 64, l, 50, sw=5)
-    hud(bgv, tt, True)
-    if PUZ <= tt < PUZ_END: puzzle_box(bgv, tt, 540, 1640, 0.8)
-    return bgv
+    sh = shot_at(tt); set_ = VSTATE.get("set", sh["set"])
+    if set_ in ("title", "endcard"): return v_card(set_, tt, sh)
+    if set_ == "black" or "img" not in VSTATE: return Image.new("RGB", (VW, VH), (0, 0, 0))
+    if "fit" in VSTATE:
+        v = Image.new("RGB", (VW, VH), (14, 12, 10)); v.paste(VSTATE["fit"].resize((VW, int(VW * H / W)), Image.LANCZOS), (0, (VH - int(VW * H / W)) // 2 - 80))
+        big_text(v, 540, 560, "أنهي بلاطة؟", 110, (255, 214, 90), (40, 10, 10))
+    else: v = vig(crop_vertical(VSTATE["img"], VSTATE["cx"], 1.0), VSTATE["dark"])
+    if tt < 3.0:                                                              # rule 29: series title in the first 3 s only
+        al = int(255 * min(1, (3.0 - tt) / 0.3)); d = ImageDraw.Draw(v, "RGBA")
+        d.rounded_rectangle([90, 240, 990, 450], 40, fill=(10, 6, 4, int(al * 0.7)))
+        big_text(v, 540, 300, "عمارة نعناعة • الحلقة 8", 70, (255, 214, 90), alpha=al); big_text(v, 540, 395, "ليلة البدروم", 76, (255, 255, 255), alpha=al)
+    hud(v, tt, True)
+    k, lt = line_at(tt)
+    if k: sub_v(v, k, lt, CHUNKS, WHO.get(k), cy=1430)
+    return v
+
+VSTATE = {}
+FOLLOW = Follow()
+def v_from_wh(fr, dark):
+    """vertical source = a finished 16:9 card/insert, upscaled to the SS size"""
+    return fr.resize((SSW, SSH), Image.BICUBIC), dark
+def v_target(set_, tt, sh, cam):
+    x0, y0, z = cam; k_, _ = line_at(tt); acts = actors(set_, tt, sh) or []; xs = [a_["x"] for a_ in acts]; tgt = None
+    for a_ in acts:                                                           # follow the speaker only while he is in the shot
+        cx = (a_["x"] - x0) * z * SS                                          # (the same character can be listed twice, e.g. Abdo + his double)
+        if k_ is not None and WHO.get(k_) == a_["who"] and 0 <= cx <= SSW: return cx
+    if sh.get("tl") or sh.get("scan"): return SSW / 2
+    ins = [(x_ - x0) * z * SS for x_ in xs if 0 <= (x_ - x0) * z * SS <= SSW]
+    return sum(ins) / len(ins) if ins else SSW / 2
 
 def finish(fr, tt, dark=False):
     fr = ImageChops.multiply(fr, VIG_DARK if dark else VIG)
