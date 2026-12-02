@@ -1,0 +1,3 @@
+flow DTUfyChnDvDyesb8lohl pron test (no tags): 1-2 شطة G4DkIf3qlBQB46FoOskj node UU0slfOJlokWAZ8aE4Yr · 3 زلطة 6eSguc4nrBaYFOeBntD6 hIXJigcNhX8pUoMOLsQL · 4 فهمي Mn26ocRFz2wM3jrI6ynb g0iuo4O5jzmareI2Ei0q · 5 بندق SGnCgI9kbKM0k2vYbSFa 77QVWt7Q4eitQzaLniyL
+owner 14:37: OK شطة(1,2) زلطة(3); B1 → «أصل عزيزة قالتلي»، متتحركش اتنطقت مكسورة. اختبار B1 3 اختيارات node ug3zCWqEUNLVBU8OJShO (ما تِتْحَرَّكْش / ماتتحركش بدون تشكيل / إِوْعَى تِتْحَرَّك). F1 فهمي اتشال.
+FINAL lines cut from approved test takes (owner 14:38 «٣»): S1 s 0.90-2.98, S2 s 4.36-8.72, Z1 z 1.08-4.00, B1 b 11.88-15.60
